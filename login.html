@@ -3,69 +3,136 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Stress Free Student</title>
+<title>Quiz Master · Stress Free Student</title>
 <link rel="stylesheet" href="style.css">
 </head>
 
 <body id="body">
 
 <header>
-<button class="toggle-btn" onclick="toggleTheme()">🌙 Toggle Theme</button>
+<div class="brand">Quiz Master</div>
+<button class="toggle-btn" onclick="toggleTheme()">🌙 Theme</button>
 </header>
 
-<!-- LOGIN -->
+<!-- MASCOT BUDDY (persistent, original anime-style chibi character) -->
+<div class="mascot-wrap" id="mascotWrap">
+  <div class="speech-bubble" id="speechBubble"></div>
+  <svg class="mascot-svg" id="mascotSvg" viewBox="0 0 200 200">
+    <g id="mascotSparkles" class="sparkles">
+      <text x="18" y="40" class="sparkle">✦</text>
+      <text x="165" y="55" class="sparkle">✦</text>
+      <text x="20" y="150" class="sparkle">✦</text>
+    </g>
+    <path d="M38,92 Q28,18 100,14 Q172,18 162,92 Q150,58 100,53 Q50,58 38,92 Z" fill="var(--mascot-hair)"/>
+    <circle cx="100" cy="112" r="66" fill="var(--mascot-skin)"/>
+    <path d="M34,96 L54,44 L70,82 L86,32 L100,78 L114,32 L130,82 L146,44 L166,96 Q100,58 34,96 Z" fill="var(--mascot-hair)"/>
+    <ellipse cx="64" cy="132" rx="11" ry="6" fill="#FF8FA3" opacity="0.55"/>
+    <ellipse cx="136" cy="132" rx="11" ry="6" fill="#FF8FA3" opacity="0.55"/>
+    <g id="mascotEyes"></g>
+    <path id="mascotMouth" d="M84,146 Q100,156 116,146" stroke="#3a2a1a" stroke-width="5" fill="none" stroke-linecap="round"/>
+  </svg>
+</div>
+
+<!-- LOGIN / SIGNUP -->
 <section id="loginPage" class="center">
 <div class="login-card">
 
 <h1>Quiz Master 🎮</h1>
+<p class="subtitle">Play, unwind, and level up your mood.</p>
 
-<label>Email</label>
-<input placeholder="user@example.com">
+<div class="tabs">
+  <button class="tab-btn active" id="loginTabBtn" onclick="switchTab('login')">Log In</button>
+  <button class="tab-btn" id="signupTabBtn" onclick="switchTab('signup')">Sign Up</button>
+</div>
 
-<label>Password</label>
-<input type="password" placeholder="••••••">
+<!-- LOGIN FORM -->
+<div id="loginForm" class="auth-form">
+  <label>Email</label>
+  <input id="loginEmail" placeholder="user@example.com">
 
-<button class="main-btn" onclick="login()">Let's Play</button>
+  <label>Password</label>
+  <input id="loginPassword" type="password" placeholder="••••••">
+
+  <p class="error-msg" id="loginError"></p>
+
+  <button class="main-btn" onclick="login()">Let's Play</button>
+
+  <div class="hint-box">New here? Tap <strong>Sign Up</strong> above and we'll hand you a ready-made login — no need to think one up.</div>
+</div>
+
+<!-- SIGNUP FORM -->
+<div id="signupForm" class="auth-form hidden">
+  <label>What should we call you?</label>
+  <input id="signupName" placeholder="e.g. Aarav">
+
+  <button class="main-btn" onclick="signup()">Generate My Account</button>
+
+  <div class="creds-box hidden" id="credsBox">
+    <p>🎉 You're all set, <strong id="credsName"></strong>!</p>
+    <p>Email: <span class="code" id="credsEmail"></span></p>
+    <p>Password: <span class="code" id="credsPassword"></span></p>
+    <p>We've filled these into the Log In tab for you.</p>
+    <button class="secondary-btn" onclick="switchTab('login')" style="width:100%;">Go to Log In →</button>
+  </div>
+</div>
 
 </div>
 </section>
 
 <!-- MENU -->
 <section id="menuPage" class="hidden center">
-<h1>Student Stress Free Game🎮</h1>
-<h2>Choose Activity 🎯</h2>
+<h1 id="welcomeText">Welcome back! 🎮</h1>
+<h2>Choose an activity to feel better 🎯</h2>
 
-<div class="card" onclick="showSection('quizPage')">🎮 Quiz Game</div>
-<div class="card" onclick="showSection('motivationPage')">✨ Motivation</div>
-<div class="card" onclick="showSection('chatPage')">🤖 AI Chat</div>
-<div class="card" onclick="showSection('breathPage')">🧘 Take a Breath</div>
+<div class="menu-grid">
+<div class="card" onclick="showSection('categoryPage')"><span class="emoji">🎮</span>Quiz Game</div>
+<div class="card" onclick="showSection('motivationPage')"><span class="emoji">✨</span>Motivation</div>
+<div class="card" onclick="showSection('chatPage')"><span class="emoji">🤖</span>AI Chat</div>
+<div class="card" onclick="showSection('breathPage')"><span class="emoji">🧘</span>Take a Breath</div>
+<div class="card" onclick="showSection('achievementsPage')"><span class="emoji">🏅</span>Achievements</div>
+</div>
+</section>
+
+<!-- CATEGORY SELECT -->
+<section id="categoryPage" class="hidden center">
+<h1>Pick a Category 🎯</h1>
+<h2>Every category has 10 tricky questions — read carefully!</h2>
+
+<div class="cat-grid" id="categoryGrid"></div>
+
+<button class="secondary-btn" onclick="goMenu()">← Back to menu</button>
 </section>
 
 <!-- QUIZ -->
 <section id="quizPage" class="hidden center">
+<span class="quiz-badge" id="quizBadge"></span>
 <h2 id="question"></h2>
 <div id="answers"></div>
+<div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
 <div id="progress"></div>
-<button class="main-btn" onclick="nextQuestion()">Next</button>
-<button class="secondary-btn" onclick="goMenu()">Back</button>
+<div class="quiz-actions">
+  <button class="secondary-btn" onclick="showSection('categoryPage')">Change Category</button>
+  <button class="main-btn" id="nextBtn" onclick="nextQuestion()" disabled>Next →</button>
+</div>
 </section>
 
 <!-- RESULT -->
 <section id="resultPage" class="hidden center">
-<h2>🎉 Result</h2>
+<div class="result-card">
+<div class="result-emoji" id="resultEmoji">🎉</div>
+<h2>Result</h2>
 <p id="resultText"></p>
-<button class="main-btn" onclick="goMenu()">Back</button>
+<p id="resultSub"></p>
+<button class="main-btn" onclick="showSection('categoryPage')">Play Another Category</button>
+<button class="secondary-btn" onclick="goMenu()">Back to Menu</button>
+</div>
 </section>
 
 <!-- MOTIVATION -->
 <section id="motivationPage" class="hidden center">
-<h2>✨ Motivation</h2>
-
-<img id="motivationImg" class="motivation-img">
-
-<p id="motivationText"></p>
-
-<button class="main-btn" onclick="newMotivation()">New</button>
+<h2>✨ Motivation Corner</h2>
+<p class="subtitle" style="max-width:420px;">Original characters made for Quiz Master — tap the card for a new voice of encouragement.</p>
+<div class="motivation-grid" id="motivationGrid"></div>
 <button class="secondary-btn" onclick="goMenu()">Back</button>
 </section>
 
@@ -73,7 +140,7 @@
 <section id="chatPage" class="hidden center">
 <h2>🤖 Stress Helper</h2>
 <div id="chatBox"></div>
-<input id="userInput" placeholder="Tell me how you feel">
+<input id="userInput" placeholder="Tell me how you feel" onkeydown="if(event.key==='Enter')sendMessage()">
 <button class="main-btn" onclick="sendMessage()">Send</button>
 <button class="secondary-btn" onclick="goMenu()">Back</button>
 </section>
@@ -82,6 +149,15 @@
 <section id="breathPage" class="hidden center">
 <h2>🧘 Breathing</h2>
 <div class="breathCircle"></div>
+<p class="breath-label">Breathe in as it grows, breathe out as it shrinks</p>
+<button class="secondary-btn" onclick="goMenu()">Back</button>
+</section>
+
+<!-- ACHIEVEMENTS -->
+<section id="achievementsPage" class="hidden center">
+<h2>🏅 Achievements</h2>
+<p class="subtitle" style="max-width:420px;">Score 50%+ for Bronze, 70%+ for Silver, 90%+ for Gold in each category.</p>
+<div class="achieve-grid" id="achieveGrid"></div>
 <button class="secondary-btn" onclick="goMenu()">Back</button>
 </section>
 
