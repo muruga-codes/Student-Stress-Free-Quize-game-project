@@ -48,6 +48,6 @@ That's it — everything runs client-side.
 - Connect the AI Chat to a real language model API
 - Add more categories or a difficulty selector
 
-Deployment link:courageous-belekoy-ba56cf.netlify.app
+Deployment link:https://student-stress-free-quiz.netlify.app
 
 Made with 💜 for stressed-out students everywhere.
